@@ -4,7 +4,7 @@ import { composeAutoexec } from '@workspace/cs2/autoexec/compose/compose-autoexe
 import { DEFAULT_CONFIG } from '@workspace/cs2/config/model/default-config';
 import { DEFAULT_CROSSHAIR } from '@workspace/cs2/crosshair/model/default-crosshair';
 import {
-  applyStudioShare,
+  type StudioApplyMode,
   type StudioShare,
   slicesInShare,
 } from '@workspace/cs2/share/studio-share';
@@ -21,9 +21,9 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { useBindStore } from '@/features/binds/lib/storage/bind-store';
-import { useConfigStore } from '@/features/config/lib/storage/config-store';
-import { useCrosshairStore } from '@/features/crosshair/lib/storage/crosshair-store';
+import { ConfirmAlertDialog } from '@/features/binds/ui/controls/confirm-alert-dialog';
+import { usePresetLibrary } from '@/features/presets/hooks/use-preset-library';
+import { SavePresetDialog } from '@/features/presets/ui/save-preset-dialog';
 import { Link } from '@/i18n/navigation';
 import { CollapsibleSection } from '@/shared/ui/collapsible-section';
 
@@ -55,9 +55,12 @@ function initialSelection(share: StudioShare | null) {
 
 export function ShareImport({ share, status }: ShareImportProps) {
   const t = useTranslations('share');
+  const tPresets = useTranslations('presets');
   const tCommon = useTranslations('common');
   const categories = useTranslations('config.categories');
+  const { applyShare, saveSnapshot } = usePresetLibrary();
   const [selection, setSelection] = useState(() => initialSelection(share));
+  const [saveOpen, setSaveOpen] = useState(false);
 
   if (status !== 'ready' || !share) {
     return (
@@ -116,41 +119,12 @@ export function ShareImport({ share, status }: ShareImportProps) {
     }
   }
 
-  function importSelected() {
-    const chosen = present.some((slice) => selection[slice]);
-    if (!chosen) {
-      toast.error(t('nothingSelected'));
-      return;
-    }
+  function importSelected(mode: StudioApplyMode) {
+    applyShare(loaded, selection, mode);
+  }
 
-    const crosshairStore = useCrosshairStore.getState();
-    const configStore = useConfigStore.getState();
-    const bindStore = useBindStore.getState();
-    crosshairStore.hydrate(null);
-    configStore.hydrate();
-    bindStore.hydrate();
-
-    const next = applyStudioShare(
-      {
-        binds: useBindStore.getState().binds,
-        config: useConfigStore.getState().config,
-        crosshair: useCrosshairStore.getState().crosshair,
-      },
-      loaded,
-      selection
-    );
-
-    if (selection.crosshair && loaded.crosshair) {
-      useCrosshairStore.getState().replaceCrosshair(next.crosshair);
-    }
-    if (configSections.some((section) => selection[section])) {
-      useConfigStore.getState().replaceConfig(next.config);
-    }
-    if (selection.binds && loaded.binds !== undefined) {
-      useBindStore.getState().replaceBinds(next.binds);
-    }
-
-    toast.success(t('imported'));
+  function saveSelected(name: string) {
+    return saveSnapshot(name, source, selection);
   }
 
   return (
@@ -160,9 +134,36 @@ export function ShareImport({ share, status }: ShareImportProps) {
         <p className='text-muted-foreground text-xs'>{t('subtitle')}</p>
       </div>
 
+      <p className='text-muted-foreground text-xs'>{t('modeDescription')}</p>
       <div className='flex flex-wrap gap-2'>
-        <Button onClick={importSelected} type='button'>
-          {t('import')}
+        <Button
+          onClick={() => {
+            importSelected('mix');
+          }}
+          type='button'
+        >
+          {t('mix')}
+        </Button>
+        <ConfirmAlertDialog
+          confirmLabel={t('replace')}
+          description={t('replaceDescription')}
+          destructive={false}
+          onConfirm={() => {
+            importSelected('replace');
+          }}
+          title={t('replaceTitle')}
+          trigger={<Button type='button' variant='outline' />}
+        >
+          {t('replace')}
+        </ConfirmAlertDialog>
+        <Button
+          onClick={() => {
+            setSaveOpen(true);
+          }}
+          type='button'
+          variant='outline'
+        >
+          {t('savePreset')}
         </Button>
         <Button onClick={copyCfg} type='button' variant='outline'>
           <CopyIcon data-icon='inline-start' />
@@ -179,6 +180,15 @@ export function ShareImport({ share, status }: ShareImportProps) {
           {t('download')}
         </Button>
       </div>
+      {saveOpen ? (
+        <SavePresetDialog
+          defaultName={tPresets('sharedDefaultName')}
+          description={t('savePresetDescription')}
+          onOpenChange={setSaveOpen}
+          onSave={saveSelected}
+          open
+        />
+      ) : null}
 
       <CollapsibleSection
         contentClassName='flex flex-col gap-4'

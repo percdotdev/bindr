@@ -4,6 +4,28 @@ import type {
   ConfigSettings,
 } from '@workspace/cs2/config/model/types';
 
+export function configMatchesPatch(
+  config: ConfigSettings,
+  patch: ConfigPatch
+): boolean {
+  for (const section of Object.keys(patch) as (keyof ConfigPatch)[]) {
+    const fields = patch[section];
+    if (!fields) {
+      continue;
+    }
+
+    const current = config[section];
+    for (const field of Object.keys(fields)) {
+      const key = field as keyof typeof fields;
+      if (current[key] !== fields[key]) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 export function applyConfigPatch(
   config: ConfigSettings,
   patch: ConfigPatch

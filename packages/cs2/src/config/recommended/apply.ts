@@ -1,5 +1,6 @@
 import {
   applyConfigPatch,
+  configMatchesPatch,
   revertConfigPatch,
 } from '@workspace/cs2/config/model/config-patch';
 import type {
@@ -67,4 +68,20 @@ export function removeRecommendedTemplate(
       (id) => id !== templateId
     ),
   };
+}
+
+/** Drops recommendation badges whose cvars no longer match. */
+export function retainMatchingRecommendations(
+  config: ConfigSettings
+): ConfigSettings {
+  const enabledRecommendations = config.enabledRecommendations.filter((id) => {
+    const template = getRecommendedConfigTemplateById(id);
+    return template ? configMatchesPatch(config, template.patch) : false;
+  });
+
+  if (enabledRecommendations.length === config.enabledRecommendations.length) {
+    return config;
+  }
+
+  return { ...config, enabledRecommendations };
 }

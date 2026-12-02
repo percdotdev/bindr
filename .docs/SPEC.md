@@ -47,7 +47,7 @@ Free. No subscriptions, no ads, no accounts required to share. A link is the who
 
 ## 2. Current product (shipped)
 
-**Phases 1.0–1.8 complete. Phase 2.0 is a share link:** the autoexec page encodes the checked crosshair, config sections, and binds into `/share?d=`. The recipient picks what to import into the editor or what to put in an autoexec. There is no account. The editor draft is `localStorage` in this browser.
+**Phases 1.0–1.8 complete. Phase 2.0 is a share link plus diff presets:** the autoexec page encodes the checked crosshair, config sections, and binds into `/share?d=`. The recipient mixes that diff into their cfg, replaces those slices, or saves it as a named preset. There is no account. The editor draft and presets are `localStorage` in this browser.
 
 ```mermaid
 flowchart LR
@@ -281,6 +281,16 @@ Per-section include toggles; output ends with `host_writeconfig`. Reads the
 crosshair, config, and binds Zustand stores read-only — no re-implemented export
 logic. Downloadable / copy-paste `autoexec.cfg`; per-feature export remains.
 
+**Diff presets** (`features/presets/`, `bindr-studio:v1:presets`, up to 24):
+the checked slices are stored as a diff against Valve defaults, in this browser
+only. **Mix** writes just the fields that differ and merges binds by key
+(incoming command wins, other keys stay). **Replace** overwrites those slices,
+so a field the diff left at default goes back to default. Importing a `.cfg`
+opens the same choice and can save the file as a preset first. A share link can
+be mixed, replaced, or saved the same way. Recommendation badges that no longer
+match are dropped; a replace restores the badges that were on when the preset
+was saved.
+
 ### 5.5 Guides (`features/guides/`) — 1.7 shipped
 
 MDX-backed articles (setup tricks, walkthroughs) rendered with the site theme —
@@ -324,12 +334,12 @@ flowchart TB
 | **Monorepo** | Turborepo + Bun | `apps/web`, `packages/cs2`, `packages/ui`, `packages/ts-config`, `packages/biome-config` |
 | **Frontend** | Next.js 16 App Router, React 19, Tailwind 4, TypeScript | RSC + client features |
 | **UI** | shadcn / `@workspace/ui` | Install components on demand via CLI |
-| **State** | Zustand (crosshair, binds, config), nuqs (crosshair URL) | Draft in `localStorage` for this browser. |
+| **State** | Zustand (crosshair, binds, config, presets), nuqs (crosshair URL) | Draft and named presets in `localStorage` for this browser. |
 | **Hosting** | **Vercel Pro** | Production |
 | **Lint/format** | Ultracite (Biome) | `bun x ultracite fix` |
 | **Tests** | `bun test` | `bun run test` (turbo) |
 
-No environment variables. No database. `localStorage` is the theme (`next-themes`) and the editor draft (`bindr-studio:v1:*`).
+No environment variables. No database. `localStorage` is the theme (`next-themes`), the editor draft, and named diff presets (`bindr-studio:v1:*`).
 
 ### Design system
 
@@ -351,7 +361,7 @@ Never lower opacity on text — faded `/50`–`/70` muted text fails AA.
 
 ## 7. Sharing
 
-No account and no database. `/autoexec` copies a link to `/share?d=<token>`. The token is a deflate-raw payload of the checked slices (crosshair, binds, and each config section). `/share` lets the recipient turn slices on or off, then import those into the editor or download them as `autoexec.cfg`. The editor also keeps its own draft in this browser.
+No account and no database. `/autoexec` copies a link to `/share?d=<token>`. The token is a deflate-raw payload of the checked slices (crosshair, binds, and each config section). `/share` lets the recipient turn slices on or off, then mix those diffs into the editor, replace the checked slices, save them as a preset, or download them as `autoexec.cfg`. The editor draft and the preset list stay in this browser.
 
 Do not add Better Auth, Steam sign-in, or Neon.
 
@@ -421,7 +431,7 @@ reference vectors in the `share-code-bytes.ts` header before shipping.
 |---------|-------|-----|
 | No `useEffect` in components | All UI | Derive state, handlers, callback refs. See `.agents/skills/no-use-effect/` |
 | `useMountEffect` | `shared/hooks/use-mount-effect.ts` | One-time hydration, DOM subscriptions |
-| Zustand + mutator persist | `bind-store.ts` | Cross-route bind state, save in actions not effects |
+| Zustand + mutator persist | `bind-store.ts`, `preset-store.ts` | Cross-route bind and preset state, save in actions not effects |
 | `nuqs` + handler persist | `use-crosshair-editor.ts` | URL sync without ref hacks |
 | `key` prop reset | `BindCommandForm` | Reset draft when selected key changes |
 | Confirm alert dialog | `confirm-alert-dialog.tsx` | Destructive bulk actions |
@@ -483,7 +493,8 @@ gantt
 ### Phase 2.0 — Share link
 
 - [x] Share link from `/autoexec` (`/share?d=`) covering crosshair, config sections, and binds
-- [x] `/share` picker: import the chosen slices into the editor, or copy/download that slice as `autoexec.cfg`
+- [x] `/share` picker: mix or replace the chosen slices, save them as a preset, or copy/download that slice as `autoexec.cfg`
+- [x] Named diff presets in this browser (mix into the current cfg, or replace those slices), including on `.cfg` import
 
 ---
 

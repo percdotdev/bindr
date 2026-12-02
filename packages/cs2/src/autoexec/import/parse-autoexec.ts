@@ -6,9 +6,9 @@ import {
 } from '@workspace/cs2/autoexec/import/cfg-lines';
 import { sanitizeBindCommand } from '@workspace/cs2/binds/model/bind-command';
 import type { BindEntry } from '@workspace/cs2/binds/model/types';
+import { configMatchesPatch } from '@workspace/cs2/config/model/config-patch';
 import { DEFAULT_CONFIG } from '@workspace/cs2/config/model/default-config';
 import type {
-  ConfigPatch,
   ConfigSectionKey,
   ConfigSettings,
 } from '@workspace/cs2/config/model/types';
@@ -739,7 +739,7 @@ function matchingRecommendations(state: ImportState): string[] {
       const name = command.trim().split(COMMAND_SPLIT)[0]?.toLowerCase();
       return name ? state.seen.has(name) : false;
     });
-    if (!(touched && patchMatches(state.config, template.patch))) {
+    if (!(touched && configMatchesPatch(state.config, template.patch))) {
       continue;
     }
 
@@ -756,25 +756,6 @@ function matchingRecommendations(state: ImportState): string[] {
   }
 
   return chosen.map((template) => template.id);
-}
-
-function patchMatches(config: ConfigSettings, patch: ConfigPatch): boolean {
-  for (const section of Object.keys(patch) as (keyof ConfigPatch)[]) {
-    const fields = patch[section];
-    if (!fields) {
-      continue;
-    }
-
-    const current = config[section];
-    for (const field of Object.keys(fields)) {
-      const key = field as keyof typeof fields;
-      if (current[key] !== fields[key]) {
-        return false;
-      }
-    }
-  }
-
-  return true;
 }
 
 function writeConfig(

@@ -62,8 +62,123 @@ describe('studio share', () => {
     selection.mouse = true;
     const next = applyStudioShare(snapshot, share, selection);
     expect(next.config.mouse.sensitivity).toBe(0.8);
+    expect(next.config.mouse.zoomSensitivityRatio).toBe(
+      DEFAULT_CONFIG.mouse.zoomSensitivityRatio
+    );
     expect(next.crosshair.gap).toBe(snapshot.crosshair.gap);
     expect(next.binds).toBe(snapshot.binds);
+  });
+
+  test('replace resets fields the diff left at default', () => {
+    const share = parseStudioShare({
+      c: { mouse: { sensitivity: 0.8 } },
+      v: 1,
+    });
+    expect(share).not.toBeNull();
+    if (!share) {
+      return;
+    }
+
+    const current: StudioSnapshot = {
+      ...snapshot,
+      config: {
+        ...snapshot.config,
+        mouse: { sensitivity: 2, zoomSensitivityRatio: 0.7 },
+      },
+    };
+    const selection = emptySelection(false);
+    selection.mouse = true;
+    const next = applyStudioShare(current, share, selection, 'replace');
+    expect(next.config.mouse.sensitivity).toBe(0.8);
+    expect(next.config.mouse.zoomSensitivityRatio).toBe(
+      DEFAULT_CONFIG.mouse.zoomSensitivityRatio
+    );
+  });
+
+  test('mix writes only non-default fields and merges binds by key', () => {
+    const share = parseStudioShare({
+      b: [
+        { command: 'slot2', id: 'n', key: '2' },
+        { command: 'slot8', id: 'c', key: 'c' },
+      ],
+      c: { mouse: { sensitivity: 0.8 } },
+      v: 1,
+      x: { gap: 1 },
+    });
+    expect(share).not.toBeNull();
+    if (!share) {
+      return;
+    }
+
+    const current: StudioSnapshot = {
+      ...snapshot,
+      binds: [
+        { command: 'slot1', id: 'a', key: '1' },
+        { command: 'old', id: 'c0', key: 'c' },
+      ],
+      config: {
+        ...snapshot.config,
+        mouse: { sensitivity: 2, zoomSensitivityRatio: 0.7 },
+      },
+      crosshair: { ...snapshot.crosshair, gap: 4, length: 3 },
+    };
+    const selection = emptySelection(true);
+    const mixed = applyStudioShare(current, share, selection, 'mix');
+    expect(mixed.config.mouse.sensitivity).toBe(0.8);
+    expect(mixed.config.mouse.zoomSensitivityRatio).toBe(0.7);
+    expect(mixed.config.viewmodel).toBe(current.config.viewmodel);
+    expect(mixed.crosshair.gap).toBe(1);
+    expect(mixed.crosshair.length).toBe(3);
+    expect(mixed.binds.map((bind) => [bind.key, bind.command])).toEqual([
+      ['1', 'slot1'],
+      ['c', 'slot8'],
+      ['2', 'slot2'],
+    ]);
+  });
+
+  test('mix keeps the current bind list when the preset adds nothing new', () => {
+    const share = parseStudioShare({
+      b: [{ command: 'slot1', id: 'other', key: '1', label: 'Primary' }],
+      v: 1,
+    });
+    expect(share).not.toBeNull();
+    if (!share) {
+      return;
+    }
+
+    const selection = emptySelection(false);
+    selection.binds = true;
+    const mixed = applyStudioShare(snapshot, share, selection, 'mix');
+    expect(mixed.binds).toBe(snapshot.binds);
+  });
+
+  test('mix drops the oldest untouched binds once the list is full', () => {
+    const currentBinds = Array.from({ length: 128 }, (_, index) => ({
+      command: 'slot1',
+      id: `b${index}`,
+      key: `k${index}`,
+    }));
+    const share = parseStudioShare({
+      b: [{ command: 'slot2', id: 'extra', key: 'extra' }],
+      v: 1,
+    });
+    expect(share).not.toBeNull();
+    if (!share) {
+      return;
+    }
+
+    const selection = emptySelection(false);
+    selection.binds = true;
+    const mixed = applyStudioShare(
+      { ...snapshot, binds: currentBinds },
+      share,
+      selection,
+      'mix'
+    );
+    expect(mixed.binds).toHaveLength(128);
+    expect(mixed.binds.at(-1)?.key).toBe('extra');
+    expect(mixed.binds.some((bind) => bind.key === 'k127')).toBe(false);
+    expect(mixed.binds.some((bind) => bind.key === 'k0')).toBe(true);
   });
 
   test('cfg includes only the selected config section', () => {

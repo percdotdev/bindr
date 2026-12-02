@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import type { ShareLinkResult } from '@/features/autoexec/hooks/use-autoexec';
-import { AutoexecImportButton } from '@/features/autoexec/ui/import/autoexec-import-button';
+import { ImportCfgButton } from '@/features/presets/ui/import-cfg-dialog';
 
 interface AutoexecExportPanelProps {
   cfg: string;
@@ -58,7 +58,7 @@ export function AutoexecExportPanel({
 
   return (
     <div className='flex flex-wrap gap-2'>
-      <AutoexecImportButton />
+      <ImportCfgButton />
       <Button
         onClick={() => {
           copyShareLink();
