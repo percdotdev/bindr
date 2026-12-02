@@ -17,7 +17,7 @@
     "start": "Start",
     "steps": {
       "autoexec": {
-        "detail": "One cfg from the three above, and a share link.",
+        "detail": "One cfg, a share link, or a saved preset.",
         "title": "Autoexec"
       },
       "binds": {
@@ -153,7 +153,7 @@
   },
   "pages": {
     "autoexec": {
-      "description": "Build one autoexec.cfg from the crosshair, settings and binds, or copy a link to them.",
+      "description": "Build one autoexec.cfg from the crosshair, settings and binds, save a preset, or copy a link.",
       "title": "Autoexec"
     },
     "share": {
@@ -201,7 +201,7 @@
     "download": "Download autoexec.cfg",
     "import": "Import autoexec.cfg",
     "include": "Include",
-    "includeDescription": "Checked parts go into the cfg and the share link.",
+    "includeDescription": "Checked parts go into the cfg, the share link, and a saved preset.",
     "preview": "Preview",
     "slices": {
       "binds": {
@@ -235,6 +235,42 @@
     "toastLinkTooLong": "That config is too big for a link. Turn off some sections.",
     "toastNothingSelected": "Turn on at least one section"
   },
+  "presets": {
+    "delete": "Delete",
+    "deleteDescription": "{name} is removed from this browser.",
+    "deleteTitle": "Delete this preset?",
+    "deleted": "Preset deleted",
+    "description": "Save the checked parts as a diff. Mix one into the cfg you already have, or replace those parts.",
+    "empty": "No presets in this browser yet.",
+    "emptySelection": "Turn on at least one section.",
+    "importDescription": "Mix writes only values that differ from the defaults, and keeps your other keys. Replace overwrites the parts this file contains. Settings the file leaves out go back to default.",
+    "importTitle": "Import cfg",
+    "importedDefaultName": "Imported cfg",
+    "invalidName": "Name the preset first.",
+    "mix": "Mix",
+    "mixUnchanged": "Nothing to mix. Those values already match what you have, or they are defaults.",
+    "mixed": "Mixed into this tab",
+    "name": "Name",
+    "namePlaceholder": "rifle",
+    "rename": "Rename",
+    "renamed": "Preset renamed",
+    "replace": "Replace",
+    "replaceDescription": "The parts in this preset overwrite what you have. Values it leaves at default go back to default.",
+    "replaceTitle": "Replace with {name}?",
+    "replaceUnchanged": "Already matches this preset.",
+    "replaced": "Replaced those parts",
+    "save": "Save preset",
+    "saveName": "Save name",
+    "saveSwitch": "Save as a preset",
+    "saved": "Preset saved",
+    "sharedDefaultName": "Shared config",
+    "summaryBinds": "{count, plural, one {# bind} other {# binds}}",
+    "summaryCrosshair": "Crosshair",
+    "summarySettings": "Settings",
+    "title": "Presets",
+    "tooBig": "Too many binds to save.",
+    "tooMany": "This browser already has {count} presets. Delete one first."
+  },
   "share": {
     "bindCount": "{count, plural, one {# bind} other {# binds}}",
     "binds": "Binds",
@@ -247,13 +283,20 @@
     "emptyTitle": "Nothing to import",
     "import": "Import selected",
     "imported": "Imported into the editor",
+    "mix": "Mix selected",
+    "modeDescription": "Mix keeps your cfg and writes only what differs from the defaults. Replace overwrites the checked parts, including values this link leaves at default.",
     "include": "Import",
     "includeDescription": "Only checked parts are written. The rest of the editor stays as it is.",
     "invalidBody": "This link is incomplete or broken.",
     "invalidTitle": "Link is not valid",
     "nothingSelected": "Turn on at least one part",
+    "replace": "Replace selected",
+    "replaceDescription": "Checked parts are overwritten. Values this link leaves at default go back to default.",
+    "replaceTitle": "Replace the checked parts?",
+    "savePreset": "Save as preset",
+    "savePresetDescription": "Stores the checked parts in this browser. Mix it in later, or replace with it.",
     "preview": "Autoexec of the selection",
-    "subtitle": "Import the parts you want, or write them to an autoexec.cfg.",
+    "subtitle": "Mix this into your cfg, replace the parts you pick, or save the diff as a preset.",
     "title": "Shared config",
     "toastCopied": "autoexec.cfg copied",
     "toastCopyFailed": "Could not copy autoexec.cfg"

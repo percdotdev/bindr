@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 import { useAutoexec } from '@/features/autoexec/hooks/use-autoexec';
 import { AutoexecExportPanel } from '@/features/autoexec/ui/export/autoexec-export-panel';
+import { PresetPanel } from '@/features/presets/ui/preset-panel';
 import { Link } from '@/i18n/navigation';
 import { CollapsibleSection } from '@/shared/ui/collapsible-section';
 import { StudioStepPager, StudioStepRail } from '@/shared/ui/studio-steps';
@@ -154,6 +155,8 @@ export function AutoexecEditor() {
           })}
         </div>
       </CollapsibleSection>
+
+      <PresetPanel selection={include.slices} />
 
       <CollapsibleSection
         action={

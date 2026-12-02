@@ -1,9 +1,10 @@
-type StudioDraftSlice = 'binds' | 'config' | 'crosshair';
+type StudioDraftSlice = 'binds' | 'config' | 'crosshair' | 'presets';
 
 const DRAFT_KEYS = {
   binds: 'bindr-studio:v1:binds',
   config: 'bindr-studio:v1:config',
   crosshair: 'bindr-studio:v1:crosshair',
+  presets: 'bindr-studio:v1:presets',
 } as const;
 
 export function readStudioDraft<T>(

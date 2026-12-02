@@ -461,6 +461,8 @@ function writeStoredSection(
   }
 }
 
+export type StudioApplyMode = 'mix' | 'replace';
+
 export function slicesInShare(share: StudioShare): StudioSlice[] {
   const slices: StudioSlice[] = [];
   if (share.crosshair) {
@@ -477,73 +479,220 @@ export function slicesInShare(share: StudioShare): StudioSlice[] {
   return slices;
 }
 
-function copySelectedSection(
+function applyFields<T extends object>(
+  current: T,
+  incoming: T,
+  defaults: T,
+  mode: StudioApplyMode
+): T {
+  if (mode === 'replace') {
+    for (const key of Object.keys(defaults) as (keyof T)[]) {
+      if (current[key] !== incoming[key]) {
+        return incoming;
+      }
+    }
+    return current;
+  }
+
+  let next: T | null = null;
+  for (const key of Object.keys(defaults) as (keyof T)[]) {
+    if (incoming[key] === defaults[key] || incoming[key] === current[key]) {
+      continue;
+    }
+    next ??= { ...current };
+    next[key] = incoming[key];
+  }
+
+  return next ?? current;
+}
+
+function applySection<K extends ConfigShareSection>(
+  config: ConfigSettings,
+  section: K,
+  incoming: ConfigSettings[K] | undefined,
+  defaults: ConfigSettings[K],
+  mode: StudioApplyMode
+): ConfigSettings {
+  if (!incoming) {
+    return config;
+  }
+
+  const next = applyFields(config[section], incoming, defaults, mode);
+  if (next === config[section]) {
+    return config;
+  }
+
+  return { ...config, [section]: next };
+}
+
+function applyConfigSection(
   config: ConfigSettings,
   section: ConfigShareSection,
-  source: StudioShare['config']
-) {
+  share: StudioShare,
+  mode: StudioApplyMode
+): ConfigSettings {
   switch (section) {
     case 'audio':
-      if (source.audio) {
-        config.audio = source.audio;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.audio,
+        DEFAULT_CONFIG.audio,
+        mode
+      );
     case 'hud':
-      if (source.hud) {
-        config.hud = source.hud;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.hud,
+        DEFAULT_CONFIG.hud,
+        mode
+      );
     case 'mouse':
-      if (source.mouse) {
-        config.mouse = source.mouse;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.mouse,
+        DEFAULT_CONFIG.mouse,
+        mode
+      );
     case 'network':
-      if (source.network) {
-        config.network = source.network;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.network,
+        DEFAULT_CONFIG.network,
+        mode
+      );
     case 'performance':
-      if (source.performance) {
-        config.performance = source.performance;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.performance,
+        DEFAULT_CONFIG.performance,
+        mode
+      );
     case 'radar':
-      if (source.radar) {
-        config.radar = source.radar;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.radar,
+        DEFAULT_CONFIG.radar,
+        mode
+      );
     case 'viewmodel':
-      if (source.viewmodel) {
-        config.viewmodel = source.viewmodel;
-      }
-      return;
+      return applySection(
+        config,
+        section,
+        share.config.viewmodel,
+        DEFAULT_CONFIG.viewmodel,
+        mode
+      );
     default:
-      return;
+      return config;
   }
 }
 
-export function applyStudioShare(
-  current: StudioSnapshot,
-  share: StudioShare,
-  selection: StudioSelection
-): StudioSnapshot {
-  const config: ConfigSettings = { ...current.config };
-  for (const section of CONFIG_SHARE_SECTIONS) {
-    if (selection[section]) {
-      copySelectedSection(config, section, share.config);
+function sameBindAction(left: BindEntry, right: BindEntry): boolean {
+  return (
+    left.category === right.category &&
+    left.command === right.command &&
+    left.description === right.description &&
+    left.key === right.key &&
+    left.label === right.label &&
+    left.mmSafe === right.mmSafe
+  );
+}
+
+function sameBindList(
+  left: readonly BindEntry[],
+  right: readonly BindEntry[]
+): boolean {
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  for (let index = 0; index < left.length; index += 1) {
+    const current = left[index];
+    const incoming = right[index];
+    if (!(current && incoming && sameBindAction(current, incoming))) {
+      return false;
     }
   }
 
-  return {
-    binds:
-      selection.binds && share.binds !== undefined
-        ? share.binds
-        : current.binds,
-    config,
-    crosshair:
-      selection.crosshair && share.crosshair
-        ? share.crosshair
-        : current.crosshair,
-  };
+  return true;
+}
+
+function mixBinds(current: BindEntry[], incoming: BindEntry[]): BindEntry[] {
+  if (incoming.length === 0) {
+    return current;
+  }
+
+  const incomingKeys = new Set(incoming.map((bind) => bind.key));
+  const incomingByKey = new Map(incoming.map((bind) => [bind.key, bind]));
+  const currentOnly = current.filter((bind) => !incomingKeys.has(bind.key));
+  const room = Math.max(0, MAX_BINDS - incoming.length);
+  const keptKeys = new Set(currentOnly.slice(0, room).map((bind) => bind.key));
+  const next: BindEntry[] = [];
+
+  for (const bind of current) {
+    const replacement = incomingByKey.get(bind.key);
+    if (replacement) {
+      next.push(sameBindAction(bind, replacement) ? bind : replacement);
+      incomingByKey.delete(bind.key);
+      continue;
+    }
+    if (keptKeys.has(bind.key)) {
+      next.push(bind);
+    }
+  }
+
+  for (const bind of incoming) {
+    if (incomingByKey.has(bind.key)) {
+      next.push(bind);
+    }
+  }
+
+  return sameBindList(current, next) ? current : next;
+}
+
+/**
+ * `replace` writes each selected slice in full, so fields the diff left at
+ * default go back to default. `mix` writes only fields that differ from
+ * default and merges binds by key (the incoming command wins).
+ */
+export function applyStudioShare(
+  current: StudioSnapshot,
+  share: StudioShare,
+  selection: StudioSelection,
+  mode: StudioApplyMode = 'replace'
+): StudioSnapshot {
+  const {
+    binds: currentBinds,
+    config: currentConfig,
+    crosshair: currentCrosshair,
+  } = current;
+  let config = currentConfig;
+  for (const section of CONFIG_SHARE_SECTIONS) {
+    if (selection[section]) {
+      config = applyConfigSection(config, section, share, mode);
+    }
+  }
+
+  let binds = currentBinds;
+  const incomingBinds = share.binds;
+  if (selection.binds && incomingBinds !== undefined) {
+    if (mode === 'mix') {
+      binds = mixBinds(currentBinds, incomingBinds);
+    } else if (!sameBindList(currentBinds, incomingBinds)) {
+      binds = incomingBinds;
+    }
+  }
+
+  const crosshair =
+    selection.crosshair && share.crosshair
+      ? applyFields(currentCrosshair, share.crosshair, DEFAULT_CROSSHAIR, mode)
+      : currentCrosshair;
+
+  return { binds, config, crosshair };
 }

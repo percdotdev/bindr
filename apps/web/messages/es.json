@@ -17,7 +17,7 @@
     "start": "Empezar",
     "steps": {
       "autoexec": {
-        "detail": "Un cfg con lo de arriba, y un enlace para compartirlo.",
+        "detail": "Un cfg, un enlace, o un preset guardado.",
         "title": "Autoexec"
       },
       "binds": {
@@ -153,7 +153,7 @@
   },
   "pages": {
     "autoexec": {
-      "description": "Un autoexec.cfg con la mira, los ajustes y los binds, o un enlace a esa config.",
+      "description": "Un autoexec.cfg con la mira, los ajustes y los binds, un preset guardado, o un enlace.",
       "title": "Autoexec"
     },
     "share": {
@@ -201,7 +201,7 @@
     "download": "Descargar autoexec.cfg",
     "import": "Importar autoexec.cfg",
     "include": "Incluir",
-    "includeDescription": "Lo marcado entra en el cfg y en el enlace.",
+    "includeDescription": "Lo marcado entra en el cfg, en el enlace y en un preset guardado.",
     "preview": "Vista previa",
     "slices": {
       "binds": {
@@ -235,6 +235,42 @@
     "toastLinkTooLong": "La config es demasiado grande para un enlace. Desactiva algunas secciones.",
     "toastNothingSelected": "Activa al menos una sección"
   },
+  "presets": {
+    "delete": "Borrar",
+    "deleteDescription": "{name} se quita de este navegador.",
+    "deleteTitle": "¿Borrar este preset?",
+    "deleted": "Preset borrado",
+    "description": "Guarda las partes marcadas como un diff. Mézclalo con el cfg que ya tienes, o sustituye esas partes.",
+    "empty": "Todavía no hay presets en este navegador.",
+    "emptySelection": "Activa al menos una sección.",
+    "importDescription": "Mezclar escribe solo los valores que difieren de los defaults y conserva tus otras teclas. Sustituir pisa las partes que trae el archivo. Los ajustes que el archivo no trae vuelven al default.",
+    "importTitle": "Importar cfg",
+    "importedDefaultName": "Cfg importado",
+    "invalidName": "Ponle un nombre al preset.",
+    "mix": "Mezclar",
+    "mixUnchanged": "Nada que mezclar. Esos valores ya coinciden con los tuyos, o son defaults.",
+    "mixed": "Mezclado en esta pestaña",
+    "name": "Nombre",
+    "namePlaceholder": "rifle",
+    "rename": "Renombrar",
+    "renamed": "Preset renombrado",
+    "replace": "Sustituir",
+    "replaceDescription": "Las partes de este preset pisan lo que tienes. Los valores que deja en default vuelven al default.",
+    "replaceTitle": "¿Sustituir con {name}?",
+    "replaceUnchanged": "Ya coincide con este preset.",
+    "replaced": "Partes sustituidas",
+    "save": "Guardar preset",
+    "saveName": "Guardar nombre",
+    "saveSwitch": "Guardar como preset",
+    "saved": "Preset guardado",
+    "sharedDefaultName": "Config compartida",
+    "summaryBinds": "{count, plural, one {# bind} other {# binds}}",
+    "summaryCrosshair": "Mira",
+    "summarySettings": "Ajustes",
+    "title": "Presets",
+    "tooBig": "Demasiados binds para guardar.",
+    "tooMany": "Este navegador ya tiene {count} presets. Borra uno primero."
+  },
   "share": {
     "bindCount": "{count, plural, one {# bind} other {# binds}}",
     "binds": "Binds",
@@ -247,13 +283,20 @@
     "emptyTitle": "Nada que importar",
     "import": "Importar selección",
     "imported": "Importado en el editor",
+    "mix": "Mezclar selección",
+    "modeDescription": "Mezclar conserva tu cfg y escribe solo lo que difiere de los defaults. Sustituir pisa las partes marcadas, incluidos los valores que este enlace deja en default.",
     "include": "Importar",
     "includeDescription": "Solo se escriben las partes activas. El resto del editor se queda igual.",
     "invalidBody": "Este enlace está incompleto o roto.",
     "invalidTitle": "Enlace no válido",
     "nothingSelected": "Activa al menos una parte",
+    "replace": "Sustituir selección",
+    "replaceDescription": "Las partes marcadas se pisan. Los valores que este enlace deja en default vuelven al default.",
+    "replaceTitle": "¿Sustituir las partes marcadas?",
+    "savePreset": "Guardar como preset",
+    "savePresetDescription": "Guarda las partes marcadas en este navegador. Luego puedes mezclarlas o sustituir con ellas.",
     "preview": "Autoexec de la selección",
-    "subtitle": "Importa las partes que quieras, o escríbelas en un autoexec.cfg.",
+    "subtitle": "Mézclalo con tu cfg, sustituye las partes que elijas, o guarda el diff como preset.",
     "title": "Config compartida",
     "toastCopied": "autoexec.cfg copiado",
     "toastCopyFailed": "No se pudo copiar autoexec.cfg"
